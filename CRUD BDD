@@ -1,0 +1,2556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutorial CRUD - Passo a Passo</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            border-radius: 25px;
+            height: 8px;
+            margin: 30px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 25px;
+        }
+
+        .step-counter {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        .step {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .step h2 {
+            color: #333;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .step-icon {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            position: relative;
+        }
+
+        .code-header {
+            background: #4a5568;
+            color: white;
+            padding: 10px 15px;
+            margin: -20px -20px 15px -20px;
+            border-radius: 10px 10px 0 0;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .highlight {
+            background: rgba(255, 255, 0, 0.2);
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tip {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .file-structure {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            font-family: monospace;
+        }
+
+        .folder {
+            color: #ffc107;
+            font-weight: bold;
+        }
+
+        .file {
+            color: #28a745;
+            margin-left: 20px;
+        }
+
+        .step-list {
+            counter-reset: step-counter;
+        }
+
+        .step-item {
+            counter-increment: step-counter;
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            position: relative;
+        }
+
+        .step-item::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: -15px;
+            top: 15px;
+            background: #667eea;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .table-preview {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .table-preview table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-preview th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .table-preview td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .table-preview tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .step {
+                padding: 20px;
+            }
+            
+            .navigation {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Tutorial CRUD Completo</h1>
+            <p>Aprenda a criar um sistema completo de cadastro com PHP, MySQL e muito mais!</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="step-counter">
+            <span id="currentStep">1</span> de <span id="totalSteps">12</span> passos
+        </div>
+
+        <!-- Passo 1: Introdução -->
+        <div class="step active" id="step1">
+            <h2><span class="step-icon">1</span>Introdução ao CRUD</h2>
+            
+            <p><strong>CRUD</strong> significa <strong>C</strong>reate (Criar), <strong>R</strong>ead (Ler), <strong>U</strong>pdate (Atualizar) e <strong>D</strong>elete (Deletar). É a base de qualquer sistema que gerencia dados!</p>
+
+            <div class="tip">
+                <span>💡</span>
+                <div>
+                    <strong>O que vamos construir:</strong><br>
+                    Um sistema completo de cadastro de usuários onde você poderá adicionar, visualizar, editar e excluir registros.
+                </div>
+            </div>
+
+            <h3>🛠️ Ferramentas que vamos usar:</h3>
+            <div class="step-list">
+                <div class="step-item"><strong>Visual Studio Code:</strong> Editor de código</div>
+                <div class="step-item"><strong>MySQL Workbench:</strong> Gerenciador de banco de dados</div>
+                <div class="step-item"><strong>XAMPP:</strong> Servidor local (Apache + MySQL + PHP)</div>
+                <div class="step-item"><strong>Navegador:</strong> Para testar nossa aplicação</div>
+            </div>
+
+            <h3>📋 Tecnologias:</h3>
+            <ul>
+                <li><strong>HTML:</strong> Estrutura das páginas</li>
+                <li><strong>CSS:</strong> Estilização e design</li>
+                <li><strong>JavaScript:</strong> Interatividade</li>
+                <li><strong>PHP:</strong> Lógica do servidor</li>
+                <li><strong>MySQL:</strong> Banco de dados</li>
+            </ul>
+        </div>
+
+        <!-- Passo 2: Preparação do Ambiente -->
+        <div class="step" id="step2">
+            <h2><span class="step-icon">2</span>Preparação do Ambiente</h2>
+            
+            <h3>📥 Escolha seu servidor local:</h3>
+            
+            <div class="tip">
+                <span>💡</span>
+                <div>
+                    <strong>Opção 1 - XAMPP (Recomendado):</strong><br>
+                    Multiplataforma (Windows, Mac, Linux). Mais popular e estável.
+                </div>
+            </div>
+            
+            <div class="tip">
+                <span>💡</span>
+                <div>
+                    <strong>Opção 2 - WAMP (Apenas Windows):</strong><br>
+                    Específico para Windows. Interface mais simples e intuitiva.
+                </div>
+            </div>
+
+            <h3>🔽 Downloads necessários:</h3>
+            <div class="step-list">
+                <div class="step-item">
+                    <strong>XAMPP:</strong> Baixe em <a href="https://www.apachefriends.org" target="_blank" rel="noopener noreferrer">apachefriends.org</a>
+                    <br><em>OU</em>
+                </div>
+                <div class="step-item">
+                    <strong>WAMP:</strong> Baixe em <a href="https://www.wampserver.com" target="_blank" rel="noopener noreferrer">wampserver.com</a>
+                </div>
+                <div class="step-item">
+                    <strong>Visual Studio Code:</strong> Baixe em <a href="https://code.visualstudio.com" target="_blank" rel="noopener noreferrer">code.visualstudio.com</a>
+                </div>
+                <div class="step-item">
+                    <strong>MySQL Workbench:</strong> Baixe em <a href="https://dev.mysql.com/downloads/workbench" target="_blank" rel="noopener noreferrer">dev.mysql.com</a>
+                </div>
+            </div>
+
+            <div class="warning">
+                <span>⚠️</span>
+                <div>
+                    <strong>Importante:</strong> Instale primeiro o XAMPP/WAMP, depois o MySQL Workbench. Durante a instalação, certifique-se de marcar Apache e MySQL.
+                </div>
+            </div>
+
+            <h3>🔧 Configuração XAMPP:</h3>
+            <div class="step-list">
+                <div class="step-item">Abra o <strong>XAMPP Control Panel</strong></div>
+                <div class="step-item">Clique em <strong>Start</strong> nos serviços <strong>Apache</strong> e <strong>MySQL</strong></div>
+                <div class="step-item">Verifique se ambos estão com status "Running" (verde)</div>
+            </div>
+
+            <h3>🔧 Configuração WAMP:</h3>
+            <div class="step-list">
+                <div class="step-item">Abra o <strong>WampServer</strong> (ícone na bandeja do sistema)</div>
+                <div class="step-item">Clique no ícone do WAMP e selecione <strong>Start All Services</strong></div>
+                <div class="step-item">O ícone deve ficar <strong>verde</strong> quando tudo estiver funcionando</div>
+            </div>
+
+            <div class="success">
+                <span>✅</span>
+                <div>
+                    <strong>Teste:</strong> Abra seu navegador e digite <code>localhost</code>. Se aparecer a página do XAMPP/WAMP, está funcionando!
+                </div>
+            </div>
+        </div>
+
+        <!-- Passo 3: Criando o Banco de Dados -->
+        <div class="step" id="step3">
+            <h2><span class="step-icon">3</span>Criando o Banco de Dados</h2>
+            
+            <h3>🗄️ Abrindo o MySQL Workbench:</h3>
+            <div class="step-list">
+                <div class="step-item">Abra o MySQL Workbench</div>
+                <div class="step-item">Clique em "Local instance MySQL80" (ou similar)</div>
+                <div class="step-item">Digite a senha (se solicitada) ou deixe em branco</div>
+            </div>
+
+            <h3>📊 Passo 1: Criando o banco de dados</h3>
+            <div class="code-block">
+                <div class="code-header">SQL - Criação do Banco de Dados</div>
+-- ========================================
+-- PASSO 1: CRIAR O BANCO DE DADOS
+-- ========================================
+
+CREATE DATABASE IF NOT EXISTS crud_sistema 
+CHARACTER SET utf8mb4 
+COLLATE utf8mb4_unicode_ci;
+
+-- Selecionar o banco criado
+USE crud_sistema;
+            </div>
+
+            <h3>📊 Passo 2: Criando a tabela de usuários</h3>
+            <div class="code-block">
+                <div class="code-header">SQL - Estrutura da Tabela</div>
+-- ========================================
+-- PASSO 2: CRIAR TABELA DE USUÁRIOS
+-- ========================================
+
+CREATE TABLE IF NOT EXISTS usuarios (
+    -- Chave primária auto incremento
+    id INT(11) NOT NULL AUTO_INCREMENT,
+    
+    -- Dados pessoais
+    nome VARCHAR(100) NOT NULL COMMENT 'Nome completo do usuário',
+    email VARCHAR(150) NOT NULL COMMENT 'Email único do usuário',
+    telefone VARCHAR(20) NULL COMMENT 'Telefone de contato',
+    data_nascimento DATE NULL COMMENT 'Data de nascimento',
+    
+    -- Controle de timestamps
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT 'Data de criação',
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT 'Data de atualização',
+    
+    -- Definir chave primária
+    PRIMARY KEY (id),
+    
+    -- Índices para performance
+    UNIQUE KEY unique_email (email),
+    INDEX idx_nome (nome),
+    INDEX idx_created_at (created_at)
+    
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Tabela de usuários do sistema';
+            </div>
+
+            <h3>📊 Passo 3: Inserindo dados de exemplo</h3>
+            <div class="code-block">
+                <div class="code-header">SQL - Dados de Exemplo</div>
+-- ========================================
+-- PASSO 3: INSERIR DADOS DE EXEMPLO
+-- ========================================
+
+INSERT INTO usuarios (nome, email, telefone, data_nascimento) VALUES
+('João Silva Santos', 'joao.silva@email.com', '(11) 99999-9999', '1990-05-15'),
+('Maria Oliveira Costa', 'maria.oliveira@email.com', '(11) 88888-8888', '1985-12-20'),
+('Pedro Souza Lima', 'pedro.souza@email.com', '(11) 77777-7777', '1992-03-10'),
+('Ana Paula Ferreira', 'ana.paula@email.com', '(11) 66666-6666', '1988-08-25'),
+('Carlos Eduardo Alves', 'carlos.eduardo@email.com', '(11) 55555-5555', '1995-01-30');
+            </div>
+
+            <div class="tip">
+                <span>💡</span>
+                <div>
+                    <strong>Dica:</strong> Copie e cole este código no MySQL Workbench, depois clique no ícone do raio ⚡ para executar.
+                </div>
+            </div>
+
+            <h3>🔍 Verificando os dados:</h3>
+            <div class="code-block">
+                <div class="code-header">SQL - Consulta</div>
+SELECT * FROM usuarios;
+            </div>
+
+            <div class="table-preview">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>Email</th>
+                            <th>Telefone</th>
+                            <th>Data Nascimento</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>João Silva</td>
+                            <td>joao@email.com</td>
+                            <td>(11) 99999-9999</td>
+                            <td>1990-05-15</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>Maria Santos</td>
+                            <td>maria@email.com</td>
+                            <td>(11) 88888-8888</td>
+                            <td>1985-12-20</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>Pedro Oliveira</td>
+                            <td>pedro@email.com</td>
+                            <td>(11) 77777-7777</td>
+                            <td>1992-03-10</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Passo 4: Estrutura do Projeto -->
+        <div class="step" id="step4">
+            <h2><span class="step-icon">4</span>Estrutura do Projeto</h2>
+            
+            <h3>📁 Criando as pastas:</h3>
+            <div class="step-list">
+                <div class="step-item">
+                    <strong>XAMPP:</strong> Vá até <code>C:\xampp\htdocs\</code><br>
+                    <strong>WAMP:</strong> Vá até <code>C:\wamp64\www\</code>
+                </div>
+                <div class="step-item">Crie uma nova pasta chamada <strong>crud-sistema</strong></div>
+                <div class="step-item">Abra esta pasta no Visual Studio Code</div>
+            </div>
+
+            <h3>🗂️ Estrutura profissional de arquivos:</h3>
+            <div class="file-structure">
+<span class="folder">📁 crud-sistema/</span>
+├── <span class="file">📄 index.php</span> (página principal)
+├── <span class="folder">📁 config/</span>
+│   └── <span class="file">📄 database.php</span> (conexão com banco)
+├── <span class="folder">📁 controllers/</span>
+│   ├── <span class="file">📄 UsuarioController.php</span> (lógica de negócio)
+│   └── <span class="file">📄 BaseController.php</span> (classe base)
+├── <span class="folder">📁 models/</span>
+│   └── <span class="file">📄 Usuario.php</span> (modelo de dados)
+├── <span class="folder">📁 views/</span>
+│   ├── <span class="file">📄 usuarios/</span>
+│   │   ├── <span class="file">📄 index.php</span> (lista usuários)
+│   │   ├── <span class="file">📄 create.php</span> (formulário criar)
+│   │   └── <span class="file">📄 edit.php</span> (formulário editar)
+│   └── <span class="file">📄 layouts/</span>
+│       └── <span class="file">📄 app.php</span> (layout principal)
+├── <span class="folder">📁 assets/</span>
+│   ├── <span class="file">📄 css/</span>
+│   │   └── <span class="file">📄 style.css</span> (estilos)
+│   └── <span class="file">📄 js/</span>
+│       └── <span class="file">📄 app.js</span> (JavaScript)
+└── <span class="folder">📁 api/</span>
+    ├── <span class="file">📄 usuarios.php</span> (API REST)
+    └── <span class="file">📄 response.php</span> (padronização respostas)
+            </div>
+
+            <div class="tip">
+                <span>💡</span>
+                <div>
+                    <strong>Estrutura MVC:</strong> Separamos Model (dados), View (interface) e Controller (lógica). Isso torna o código mais organizado e fácil de manter!
+                </div>
+            </div>
+
+            <div class="warning">
+                <span>⚠️</span>
+                <div>
+                    <strong>Importante:</strong> 
+                    <ul>
+                        <li><strong>XAMPP:</strong> Pasta deve estar em <code>htdocs</code></li>
+                        <li><strong>WAMP:</strong> Pasta deve estar em <code>www</code></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Passo 5: Conexão com Banco -->
+        <div class="step" id="step5">
+            <h2><span class="step-icon">5</span>Conexão com o Banco de Dados</h2>
+            
+            <h3>🔗 Arquivo config/database.php:</h3>
+            <div class="code-block">
+                <div class="code-header">PHP - config/database.php</div>
+&lt;?php
+/**
+ * ========================================
+ * CONFIGURAÇÃO DO BANCO DE DADOS
+ * ========================================
+ * 
+ * Este arquivo contém as configurações de conexão
+ * com o banco de dados MySQL usando PDO
+ */
+
+class Database 
+{
+    // Configurações do banco de dados
+    private const HOST = 'localhost';
+    private const DB_NAME = 'crud_sistema';
+    private const USERNAME = 'root';
+    private const PASSWORD = ''; // Vazio para XAMPP/WAMP padrão
+    
+    // Configurações do PDO
+    private const OPTIONS = [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
+        PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4"
+    ];
+    
+    private static $instance = null;
+    private $connection;
+    
+    /**
+     * Construtor privado para implementar Singleton
+     */
+    private function __construct() 
+    {
+        try {
+            // String de conexão DSN
+            $dsn = "mysql:host=" . self::HOST . ";dbname=" . self::DB_NAME . ";charset=utf8mb4";
+            
+            // Criar conexão PDO
+            $this->connection = new PDO($dsn, self::USERNAME, self::PASSWORD, self::OPTIONS);
+            
+            // Log de sucesso (apenas para desenvolvimento)
+            error_log("✅ Conexão com banco de dados estabelecida com sucesso!");
+            
+        } catch (PDOException $e) {
+            // Log do erro
+            error_log("❌ Erro na conexão com banco: " . $e->getMessage());
+            
+            // Exibir erro amigável
+            die("Erro na conexão com o banco de dados. Verifique as configurações.");
+        }
+    }
+    
+    /**
+     * Método para obter instância única (Singleton)
+     */
+    public static function getInstance(): Database 
+    {
+        if (self::$instance === null) {
+            self::$instance = new self();
+        }
+        
+        return self::$instance;
+    }
+    
+    /**
+     * Obter conexão PDO
+     */
+    public function getConnection(): PDO 
+    {
+        return $this->connection;
+    }
+    
+    /**
+     * Prevenir clonagem
+     */
+    private function __clone() {}
+    
+    /**
+     * Prevenir deserialização
+     */
+    public function __wakeup() {}
+}
+
+// Função helper para obter conexão rapidamente
+function getDB(): PDO 
+{
+    return Database::getInstance()->getConnection();
+}
+?&gt;
+            </div>
+
+            <div class="tip">
+                <span>💡</span>
+                <div>
+                    <strong>Padrão Singleton:</strong> Garante que só existe uma conexão com o banco durante toda a execução, economizando recursos e melhorando a performance.
+                </div>
+            </div>
+
+            <h3>🧪 Arquivo de teste - test_connection.php:</h3>
+            <div class="code-block">
+                <div class="code-header">PHP - test_connection.php</div>
+&lt;?php
+/**
+ * ========================================
+ * TESTE DE CONEXÃO COM BANCO
+ * ========================================
+ */
+
+require_once 'config/database.php';
+
+try {
+    // Obter conexão
+    $pdo = getDB();
+    
+    // Testar com uma query simples
+    $stmt = $pdo->query("SELECT COUNT(*) as total FROM usuarios");
+    $result = $stmt->fetch();
+    
+    echo "&lt;h2 style='color: green;'&gt;✅ Conexão realizada com sucesso!&lt;/h2&gt;";
+    echo "&lt;p&gt;Total de usuários no banco: &lt;strong&gt;{$result['total']}&lt;/strong&gt;&lt;/p&gt;";
+    echo "&lt;p&gt;Banco de dados: &lt;strong&gt;crud_sistema&lt;/strong&gt;&lt;/p&gt;";
+    echo "&lt;p&gt;Servidor: &lt;strong&gt;localhost&lt;/strong&gt;&lt;/p&gt;";
+    
+} catch (Exception $e) {
+    echo "&lt;h2 style='color: red;'&gt;❌ Erro na conexão!&lt;/h2&gt;";
+    echo "&lt;p&gt;Erro: " . $e->getMessage() . "&lt;/p&gt;";
+}
+?&gt;
+            </div>
+
+            <h3>🧪 Testando a conexão:</h3>
+            <div class="step-list">
+                <div class="step-item">Crie o arquivo <code>test_connection.php</code> na raiz do projeto</div>
+                <div class="step-item">
+                    Acesse no navegador:<br>
+                    <strong>XAMPP:</strong> <code>localhost/crud-sistema/test_connection.php</code><br>
+                    <strong>WAMP:</strong> <code>localhost/crud-sistema/test_connection.php</code>
+                </div>
+                <div class="step-item">Se aparecer a mensagem de sucesso, está funcionando!</div>
+                <div class="step-item">Após testar, você pode deletar o arquivo <code>test_connection.php</code></div>
+            </div>
+
+            <div class="success">
+                <span>✅</span>
+                <div>
+                    <strong>Sucesso:</strong> Agora temos uma conexão profissional e segura com o banco usando o padrão Singleton e PDO otimizado!
+                </div>
+            </div>
+        </div>
+
+        <!-- Passo 6: Página Principal -->
+        <div class="step" id="step6">
+            <h2><span class="step-icon">6</span>Criando a Página Principal</h2>
+            
+            <h3>🏠 Arquivo index.php:</h3>
+            <div class="code-block">
+                <div class="code-header">PHP/HTML - index.php</div>
+&lt;!DOCTYPE html&gt;
+&lt;html lang="pt-BR"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;CRUD - Sistema de Usuários&lt;/title&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;div class="container"&gt;
+        &lt;header&gt;
+            &lt;h1&gt;🚀 Sistema de Usuários&lt;/h1&gt;
+            &lt;p&gt;Gerencie usuários de forma simples e eficiente&lt;/p&gt;
+        &lt;/header&gt;
+
+        &lt;nav class="menu"&gt;
+            &lt;button onclick="showSection('list')" class="btn btn-primary"&gt;📋 Listar Usuários&lt;/button&gt;
+            &lt;button onclick="showSection('create')" class="btn btn-success"&gt;➕ Novo Usuário&lt;/button&gt;
+        &lt;/nav&gt;
+
+        &lt;main id="content"&gt;
+            &lt;div class="welcome"&gt;
+                &lt;h2&gt;Bem-vindo ao Sistema CRUD!&lt;/h2&gt;
+                &lt;p&gt;Escolha uma opção no menu acima para começar.&lt;/p&gt;
+            &lt;/div&gt;
+        &lt;/main&gt;
+    &lt;/div&gt;
+
+    &lt;script src="script.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+            </div>
+
+            <div class="tip">
+                <span>💡</span>
+                <div>
+                    <strong>Estrutura:</strong> Esta página será nossa base. Ela carregará o conteúdo dinamicamente usando JavaScript.
+                </div>
+            </div>
+        </div>
+
+        <!-- Passo 7: Estilos CSS -->
+        <div class="step" id="step7">
+            <h2><span class="step-icon">7</span>Estilizando com CSS</h2>
+            
+            <h3>🎨 Arquivo style.css:</h3>
+            <div class="code-block">
+                <div class="code-header">CSS - style.css</div>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    color: #333;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    color: white;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.menu {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-primary {
+    background: #007bff;
+    color: white;
+}
+
+.btn-success {
+    background: #28a745;
+    color: white;
+}
+
+.btn-warning {
+    background: #ffc107;
+    color: #212529;
+}
+
+.btn-danger {
+    background: #dc3545;
+    color: white;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+#content {
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    min-height: 400px;
+}
+
+.welcome {
+    text-align: center;
+    padding: 50px 20px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+    color: #555;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.table th,
+.table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+.table th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #555;
+}
+
+.table tr:hover {
+    background: #f8f9fa;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+}
+
+.loading {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 10px;
+    }
+    
+    header h1 {
+        font-size: 2rem;
+    }
+    
+    .menu {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .actions {
+        flex-direction: column;
+    }
+}
+            </div>
+        </div>
+        <!DOCTYPE html>
+        <html lang="pt-BR">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Tutorial CRUD - Passo a Passo</title>
+            <style>
+                body {
+                    box-sizing: border-box;
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                    margin: 0;
+                    padding: 0;
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    min-height: 100vh;
+                }
+        
+                .container {
+                    max-width: 1200px;
+                    margin: 0 auto;
+                    padding: 20px;
+                }
+        
+                .header {
+                    text-align: center;
+                    color: white;
+                    margin-bottom: 40px;
+                }
+        
+                .header h1 {
+                    font-size: 3rem;
+                    margin-bottom: 10px;
+                    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+                }
+        
+                .header p {
+                    font-size: 1.2rem;
+                    opacity: 0.9;
+                }
+        
+                .progress-bar {
+                    background: rgba(255,255,255,0.2);
+                    border-radius: 25px;
+                    height: 8px;
+                    margin: 30px 0;
+                    overflow: hidden;
+                }
+        
+                .progress-fill {
+                    background: linear-gradient(90deg, #4CAF50, #45a049);
+                    height: 100%;
+                    width: 0%;
+                    transition: width 0.5s ease;
+                    border-radius: 25px;
+                }
+        
+                .step-counter {
+                    text-align: center;
+                    color: white;
+                    margin-bottom: 20px;
+                    font-size: 1.1rem;
+                }
+        
+                .step {
+                    background: white;
+                    border-radius: 15px;
+                    padding: 30px;
+                    margin-bottom: 30px;
+                    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+                    display: none;
+                    animation: slideIn 0.5s ease-out;
+                }
+        
+                .step.active {
+                    display: block;
+                }
+        
+                @keyframes slideIn {
+                    from {
+                        opacity: 0;
+                        transform: translateY(20px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+        
+                .step h2 {
+                    color: #333;
+                    font-size: 2rem;
+                    margin-bottom: 20px;
+                    display: flex;
+                    align-items: center;
+                    gap: 15px;
+                }
+        
+                .step-icon {
+                    background: linear-gradient(135deg, #667eea, #764ba2);
+                    color: white;
+                    width: 50px;
+                    height: 50px;
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 1.5rem;
+                    font-weight: bold;
+                }
+        
+                .code-block {
+                    background: #2d3748;
+                    color: #e2e8f0;
+                    padding: 20px;
+                    border-radius: 10px;
+                    margin: 20px 0;
+                    overflow-x: auto;
+                    font-family: 'Courier New', monospace;
+                    position: relative;
+                }
+        
+                .code-header {
+                    background: #4a5568;
+                    color: white;
+                    padding: 10px 15px;
+                    margin: -20px -20px 15px -20px;
+                    border-radius: 10px 10px 0 0;
+                    font-weight: bold;
+                    font-size: 0.9rem;
+                }
+        
+                .highlight {
+                    background: rgba(255, 255, 0, 0.2);
+                    padding: 2px 4px;
+                    border-radius: 3px;
+                }
+        
+                .warning {
+                    background: #fff3cd;
+                    border: 1px solid #ffeaa7;
+                    color: #856404;
+                    padding: 15px;
+                    border-radius: 8px;
+                    margin: 15px 0;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                }
+        
+                .tip {
+                    background: #d1ecf1;
+                    border: 1px solid #bee5eb;
+                    color: #0c5460;
+                    padding: 15px;
+                    border-radius: 8px;
+                    margin: 15px 0;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                }
+        
+                .success {
+                    background: #d4edda;
+                    border: 1px solid #c3e6cb;
+                    color: #155724;
+                    padding: 15px;
+                    border-radius: 8px;
+                    margin: 15px 0;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                }
+        
+                .navigation {
+                    display: flex;
+                    justify-content: space-between;
+                    margin-top: 30px;
+                    gap: 15px;
+                }
+        
+                .btn {
+                    padding: 12px 25px;
+                    border: none;
+                    border-radius: 8px;
+                    cursor: pointer;
+                    font-size: 1rem;
+                    font-weight: 600;
+                    transition: all 0.3s ease;
+                    text-decoration: none;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 8px;
+                }
+        
+                .btn-primary {
+                    background: linear-gradient(135deg, #667eea, #764ba2);
+                    color: white;
+                }
+        
+                .btn-primary:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+                }
+        
+                .btn-secondary {
+                    background: #6c757d;
+                    color: white;
+                }
+        
+                .btn-secondary:hover {
+                    background: #5a6268;
+                    transform: translateY(-2px);
+                }
+        
+                .btn:disabled {
+                    opacity: 0.5;
+                    cursor: not-allowed;
+                    transform: none !important;
+                }
+        
+                .file-structure {
+                    background: #f8f9fa;
+                    border: 1px solid #dee2e6;
+                    border-radius: 8px;
+                    padding: 20px;
+                    margin: 15px 0;
+                    font-family: monospace;
+                }
+        
+                .folder {
+                    color: #ffc107;
+                    font-weight: bold;
+                }
+        
+                .file {
+                    color: #28a745;
+                    margin-left: 20px;
+                }
+        
+                .step-list {
+                    counter-reset: step-counter;
+                }
+        
+                .step-item {
+                    counter-increment: step-counter;
+                    margin: 15px 0;
+                    padding: 15px;
+                    background: #f8f9fa;
+                    border-radius: 8px;
+                    border-left: 4px solid #667eea;
+                    position: relative;
+                }
+        
+                .step-item::before {
+                    content: counter(step-counter);
+                    position: absolute;
+                    left: -15px;
+                    top: 15px;
+                    background: #667eea;
+                    color: white;
+                    width: 25px;
+                    height: 25px;
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-weight: bold;
+                    font-size: 0.8rem;
+                }
+        
+                .table-preview {
+                    background: white;
+                    border: 1px solid #ddd;
+                    border-radius: 8px;
+                    overflow: hidden;
+                    margin: 20px 0;
+                }
+        
+                .table-preview table {
+                    width: 100%;
+                    border-collapse: collapse;
+                }
+        
+                .table-preview th {
+                    background: #667eea;
+                    color: white;
+                    padding: 12px;
+                    text-align: left;
+                }
+        
+                .table-preview td {
+                    padding: 12px;
+                    border-bottom: 1px solid #eee;
+                }
+        
+                .table-preview tr:nth-child(even) {
+                    background: #f9f9f9;
+                }
+        
+                @media (max-width: 768px) {
+                    .container {
+                        padding: 10px;
+                    }
+                    
+                    .header h1 {
+                        font-size: 2rem;
+                    }
+                    
+                    .step {
+                        padding: 20px;
+                    }
+                    
+                    .navigation {
+                        flex-direction: column;
+                    }
+                }
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <div class="header">
+                    <h1>🚀 Tutorial CRUD Completo</h1>
+                    <p>Aprenda a criar um sistema completo de cadastro com PHP, MySQL e muito mais!</p>
+                </div>
+        
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+        
+                <div class="step-counter">
+                    <span id="currentStep">1</span> de <span id="totalSteps">12</span> passos
+                </div>
+        
+                <!-- Passo 1: Introdução -->
+                <div class="step active" id="step1">
+                    <h2><span class="step-icon">1</span>Introdução ao CRUD</h2>
+                    
+                    <p><strong>CRUD</strong> significa <strong>C</strong>reate (Criar), <strong>R</strong>ead (Ler), <strong>U</strong>pdate (Atualizar) e <strong>D</strong>elete (Deletar). É a base de qualquer sistema que gerencia dados!</p>
+        
+                    <div class="tip">
+                        <span>💡</span>
+                        <div>
+                            <strong>O que vamos construir:</strong><br>
+                            Um sistema completo de cadastro de usuários onde você poderá adicionar, visualizar, editar e excluir registros.
+                        </div>
+                    </div>
+        
+                    <h3>🛠️ Ferramentas que vamos usar:</h3>
+                    <div class="step-list">
+                        <div class="step-item"><strong>Visual Studio Code:</strong> Editor de código</div>
+                        <div class="step-item"><strong>MySQL Workbench:</strong> Gerenciador de banco de dados</div>
+                        <div class="step-item"><strong>XAMPP:</strong> Servidor local (Apache + MySQL + PHP)</div>
+                        <div class="step-item"><strong>Navegador:</strong> Para testar nossa aplicação</div>
+                    </div>
+        
+                    <h3>📋 Tecnologias:</h3>
+                    <ul>
+                        <li><strong>HTML:</strong> Estrutura das páginas</li>
+                        <li><strong>CSS:</strong> Estilização e design</li>
+                        <li><strong>JavaScript:</strong> Interatividade</li>
+                        <li><strong>PHP:</strong> Lógica do servidor</li>
+                        <li><strong>MySQL:</strong> Banco de dados</li>
+                    </ul>
+                </div>
+        
+                <!-- Passo 2: Preparação do Ambiente -->
+                <div class="step" id="step2">
+                    <h2><span class="step-icon">2</span>Preparação do Ambiente</h2>
+                    
+                    <h3>📥 Escolha seu servidor local:</h3>
+                    
+                    <div class="tip">
+                        <span>💡</span>
+                        <div>
+                            <strong>Opção 1 - XAMPP (Recomendado):</strong><br>
+                            Multiplataforma (Windows, Mac, Linux). Mais popular e estável.
+                        </div>
+                    </div>
+                    
+                    <div class="tip">
+                        <span>💡</span>
+                        <div>
+                            <strong>Opção 2 - WAMP (Apenas Windows):</strong><br>
+                            Específico para Windows. Interface mais simples e intuitiva.
+                        </div>
+                    </div>
+        
+                    <h3>🔽 Downloads necessários:</h3>
+                    <div class="step-list">
+                        <div class="step-item">
+                            <strong>XAMPP:</strong> Baixe em <a href="https://www.apachefriends.org" target="_blank" rel="noopener noreferrer">apachefriends.org</a>
+                            <br><em>OU</em>
+                        </div>
+                        <div class="step-item">
+                            <strong>WAMP:</strong> Baixe em <a href="https://www.wampserver.com" target="_blank" rel="noopener noreferrer">wampserver.com</a>
+                        </div>
+                        <div class="step-item">
+                            <strong>Visual Studio Code:</strong> Baixe em <a href="https://code.visualstudio.com" target="_blank" rel="noopener noreferrer">code.visualstudio.com</a>
+                        </div>
+                        <div class="step-item">
+                            <strong>MySQL Workbench:</strong> Baixe em <a href="https://dev.mysql.com/downloads/workbench" target="_blank" rel="noopener noreferrer">dev.mysql.com</a>
+                        </div>
+                    </div>
+        
+                    <div class="warning">
+                        <span>⚠️</span>
+                        <div>
+                            <strong>Importante:</strong> Instale primeiro o XAMPP/WAMP, depois o MySQL Workbench. Durante a instalação, certifique-se de marcar Apache e MySQL.
+                        </div>
+                    </div>
+        
+                    <h3>🔧 Configuração XAMPP:</h3>
+                    <div class="step-list">
+                        <div class="step-item">Abra o <strong>XAMPP Control Panel</strong></div>
+                        <div class="step-item">Clique em <strong>Start</strong> nos serviços <strong>Apache</strong> e <strong>MySQL</strong></div>
+                        <div class="step-item">Verifique se ambos estão com status "Running" (verde)</div>
+                    </div>
+        
+                    <h3>🔧 Configuração WAMP:</h3>
+                    <div class="step-list">
+                        <div class="step-item">Abra o <strong>WampServer</strong> (ícone na bandeja do sistema)</div>
+                        <div class="step-item">Clique no ícone do WAMP e selecione <strong>Start All Services</strong></div>
+                        <div class="step-item">O ícone deve ficar <strong>verde</strong> quando tudo estiver funcionando</div>
+                    </div>
+        
+                    <div class="success">
+                        <span>✅</span>
+                        <div>
+                            <strong>Teste:</strong> Abra seu navegador e digite <code>localhost</code>. Se aparecer a página do XAMPP/WAMP, está funcionando!
+                        </div>
+                    </div>
+                </div>
+        
+                <!-- Passo 3: Criando o Banco de Dados -->
+                <div class="step" id="step3">
+                    <h2><span class="step-icon">3</span>Criando o Banco de Dados</h2>
+                    
+                    <h3>🗄️ Abrindo o MySQL Workbench:</h3>
+                    <div class="step-list">
+                        <div class="step-item">Abra o MySQL Workbench</div>
+                        <div class="step-item">Clique em "Local instance MySQL80" (ou similar)</div>
+                        <div class="step-item">Digite a senha (se solicitada) ou deixe em branco</div>
+                    </div>
+        
+                    <h3>📊 Passo 1: Criando o banco de dados</h3>
+                    <div class="code-block">
+                        <div class="code-header">SQL - Criação do Banco de Dados</div>
+        -- ========================================
+        -- PASSO 1: CRIAR O BANCO DE DADOS
+        -- ========================================
+        
+        CREATE DATABASE IF NOT EXISTS crud_sistema 
+        CHARACTER SET utf8mb4 
+        COLLATE utf8mb4_unicode_ci;
+        
+        -- Selecionar o banco criado
+        USE crud_sistema;
+                    </div>
+        
+                    <h3>📊 Passo 2: Criando a tabela de usuários</h3>
+                    <div class="code-block">
+                        <div class="code-header">SQL - Estrutura da Tabela</div>
+        -- ========================================
+        -- PASSO 2: CRIAR TABELA DE USUÁRIOS
+        -- ========================================
+        
+        CREATE TABLE IF NOT EXISTS usuarios (
+            -- Chave primária auto incremento
+            id INT(11) NOT NULL AUTO_INCREMENT,
+            
+            -- Dados pessoais
+            nome VARCHAR(100) NOT NULL COMMENT 'Nome completo do usuário',
+            email VARCHAR(150) NOT NULL COMMENT 'Email único do usuário',
+            telefone VARCHAR(20) NULL COMMENT 'Telefone de contato',
+            data_nascimento DATE NULL COMMENT 'Data de nascimento',
+            
+            -- Controle de timestamps
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT 'Data de criação',
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT 'Data de atualização',
+            
+            -- Definir chave primária
+            PRIMARY KEY (id),
+            
+            -- Índices para performance
+            UNIQUE KEY unique_email (email),
+            INDEX idx_nome (nome),
+            INDEX idx_created_at (created_at)
+            
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Tabela de usuários do sistema';
+                    </div>
+        
+                    <h3>📊 Passo 3: Inserindo dados de exemplo</h3>
+                    <div class="code-block">
+                        <div class="code-header">SQL - Dados de Exemplo</div>
+        -- ========================================
+        -- PASSO 3: INSERIR DADOS DE EXEMPLO
+        -- ========================================
+        
+        INSERT INTO usuarios (nome, email, telefone, data_nascimento) VALUES
+        ('João Silva Santos', 'joao.silva@email.com', '(11) 99999-9999', '1990-05-15'),
+        ('Maria Oliveira Costa', 'maria.oliveira@email.com', '(11) 88888-8888', '1985-12-20'),
+        ('Pedro Souza Lima', 'pedro.souza@email.com', '(11) 77777-7777', '1992-03-10'),
+        ('Ana Paula Ferreira', 'ana.paula@email.com', '(11) 66666-6666', '1988-08-25'),
+        ('Carlos Eduardo Alves', 'carlos.eduardo@email.com', '(11) 55555-5555', '1995-01-30');
+                    </div>
+        
+                    <div class="tip">
+                        <span>💡</span>
+                        <div>
+                            <strong>Dica:</strong> Copie e cole este código no MySQL Workbench, depois clique no ícone do raio ⚡ para executar.
+                        </div>
+                    </div>
+        
+                    <h3>🔍 Verificando os dados:</h3>
+                    <div class="code-block">
+                        <div class="code-header">SQL - Consulta</div>
+        SELECT * FROM usuarios;
+                    </div>
+        
+                    <div class="table-preview">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nome</th>
+                                    <th>Email</th>
+                                    <th>Telefone</th>
+                                    <th>Data Nascimento</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>João Silva</td>
+                                    <td>joao@email.com</td>
+                                    <td>(11) 99999-9999</td>
+                                    <td>1990-05-15</td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>Maria Santos</td>
+                                    <td>maria@email.com</td>
+                                    <td>(11) 88888-8888</td>
+                                    <td>1985-12-20</td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>Pedro Oliveira</td>
+                                    <td>pedro@email.com</td>
+                                    <td>(11) 77777-7777</td>
+                                    <td>1992-03-10</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+        
+                <!-- Passo 4: Estrutura do Projeto -->
+                <div class="step" id="step4">
+                    <h2><span class="step-icon">4</span>Estrutura do Projeto</h2>
+                    
+                    <h3>📁 Criando as pastas:</h3>
+                    <div class="step-list">
+                        <div class="step-item">
+                            <strong>XAMPP:</strong> Vá até <code>C:\xampp\htdocs\</code><br>
+                            <strong>WAMP:</strong> Vá até <code>C:\wamp64\www\</code>
+                        </div>
+                        <div class="step-item">Crie uma nova pasta chamada <strong>crud-sistema</strong></div>
+                        <div class="step-item">Abra esta pasta no Visual Studio Code</div>
+                    </div>
+        
+                    <h3>🗂️ Estrutura profissional de arquivos:</h3>
+                    <div class="file-structure">
+        <span class="folder">📁 crud-sistema/</span>
+        ├── <span class="file">📄 index.php</span> (página principal)
+        ├── <span class="folder">📁 config/</span>
+        │   └── <span class="file">📄 database.php</span> (conexão com banco)
+        ├── <span class="folder">📁 controllers/</span>
+        │   ├── <span class="file">📄 UsuarioController.php</span> (lógica de negócio)
+        │   └── <span class="file">📄 BaseController.php</span> (classe base)
+        ├── <span class="folder">📁 models/</span>
+        │   └── <span class="file">📄 Usuario.php</span> (modelo de dados)
+        ├── <span class="folder">📁 views/</span>
+        │   ├── <span class="file">📄 usuarios/</span>
+        │   │   ├── <span class="file">📄 index.php</span> (lista usuários)
+        │   │   ├── <span class="file">📄 create.php</span> (formulário criar)
+        │   │   └── <span class="file">📄 edit.php</span> (formulário editar)
+        │   └── <span class="file">📄 layouts/</span>
+        │       └── <span class="file">📄 app.php</span> (layout principal)
+        ├── <span class="folder">📁 assets/</span>
+        │   ├── <span class="file">📄 css/</span>
+        │   │   └── <span class="file">📄 style.css</span> (estilos)
+        │   └── <span class="file">📄 js/</span>
+        │       └── <span class="file">📄 app.js</span> (JavaScript)
+        └── <span class="folder">📁 api/</span>
+            ├── <span class="file">📄 usuarios.php</span> (API REST)
+            └── <span class="file">📄 response.php</span> (padronização respostas)
+                    </div>
+        
+                    <div class="tip">
+                        <span>💡</span>
+                        <div>
+                            <strong>Estrutura MVC:</strong> Separamos Model (dados), View (interface) e Controller (lógica). Isso torna o código mais organizado e fácil de manter!
+                        </div>
+                    </div>
+        
+                    <div class="warning">
+                        <span>⚠️</span>
+                        <div>
+                            <strong>Importante:</strong> 
+                            <ul>
+                                <li><strong>XAMPP:</strong> Pasta deve estar em <code>htdocs</code></li>
+                                <li><strong>WAMP:</strong> Pasta deve estar em <code>www</code></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+        
+                <!-- Passo 5: Conexão com Banco -->
+                <div class="step" id="step5">
+                    <h2><span class="step-icon">5</span>Conexão com o Banco de Dados</h2>
+                    
+                    <h3>🔗 Arquivo config/database.php:</h3>
+                    <div class="code-block">
+                        <div class="code-header">PHP - config/database.php</div>
+        &lt;?php
+        /**
+         * ========================================
+         * CONFIGURAÇÃO DO BANCO DE DADOS
+         * ========================================
+         * 
+         * Este arquivo contém as configurações de conexão
+         * com o banco de dados MySQL usando PDO
+         */
+        
+        class Database 
+        {
+            // Configurações do banco de dados
+            private const HOST = 'localhost';
+            private const DB_NAME = 'crud_sistema';
+            private const USERNAME = 'root';
+            private const PASSWORD = ''; // Vazio para XAMPP/WAMP padrão
+            
+            // Configurações do PDO
+            private const OPTIONS = [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES => false,
+                PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4"
+            ];
+            
+            private static $instance = null;
+            private $connection;
+            
+            /**
+             * Construtor privado para implementar Singleton
+             */
+            private function __construct() 
+            {
+                try {
+                    // String de conexão DSN
+                    $dsn = "mysql:host=" . self::HOST . ";dbname=" . self::DB_NAME . ";charset=utf8mb4";
+                    
+                    // Criar conexão PDO
+                    $this->connection = new PDO($dsn, self::USERNAME, self::PASSWORD, self::OPTIONS);
+                    
+                    // Log de sucesso (apenas para desenvolvimento)
+                    error_log("✅ Conexão com banco de dados estabelecida com sucesso!");
+                    
+                } catch (PDOException $e) {
+                    // Log do erro
+                    error_log("❌ Erro na conexão com banco: " . $e->getMessage());
+                    
+                    // Exibir erro amigável
+                    die("Erro na conexão com o banco de dados. Verifique as configurações.");
+                }
+            }
+            
+            /**
+             * Método para obter instância única (Singleton)
+             */
+            public static function getInstance(): Database 
+            {
+                if (self::$instance === null) {
+                    self::$instance = new self();
+                }
+                
+                return self::$instance;
+            }
+            
+            /**
+             * Obter conexão PDO
+             */
+            public function getConnection(): PDO 
+            {
+                return $this->connection;
+            }
+            
+            /**
+             * Prevenir clonagem
+             */
+            private function __clone() {}
+            
+            /**
+             * Prevenir deserialização
+             */
+            public function __wakeup() {}
+        }
+        
+        // Função helper para obter conexão rapidamente
+        function getDB(): PDO 
+        {
+            return Database::getInstance()->getConnection();
+        }
+        ?&gt;
+                    </div>
+        
+                    <div class="tip">
+                        <span>💡</span>
+                        <div>
+                            <strong>Padrão Singleton:</strong> Garante que só existe uma conexão com o banco durante toda a execução, economizando recursos e melhorando a performance.
+                        </div>
+                    </div>
+        
+                    <h3>🧪 Arquivo de teste - test_connection.php:</h3>
+                    <div class="code-block">
+                        <div class="code-header">PHP - test_connection.php</div>
+        &lt;?php
+        /**
+         * ========================================
+         * TESTE DE CONEXÃO COM BANCO
+         * ========================================
+         */
+        
+        require_once 'config/database.php';
+        
+        try {
+            // Obter conexão
+            $pdo = getDB();
+            
+            // Testar com uma query simples
+            $stmt = $pdo->query("SELECT COUNT(*) as total FROM usuarios");
+            $result = $stmt->fetch();
+            
+            echo "&lt;h2 style='color: green;'&gt;✅ Conexão realizada com sucesso!&lt;/h2&gt;";
+            echo "&lt;p&gt;Total de usuários no banco: &lt;strong&gt;{$result['total']}&lt;/strong&gt;&lt;/p&gt;";
+            echo "&lt;p&gt;Banco de dados: &lt;strong&gt;crud_sistema&lt;/strong&gt;&lt;/p&gt;";
+            echo "&lt;p&gt;Servidor: &lt;strong&gt;localhost&lt;/strong&gt;&lt;/p&gt;";
+            
+        } catch (Exception $e) {
+            echo "&lt;h2 style='color: red;'&gt;❌ Erro na conexão!&lt;/h2&gt;";
+            echo "&lt;p&gt;Erro: " . $e->getMessage() . "&lt;/p&gt;";
+        }
+        ?&gt;
+                    </div>
+        
+                    <h3>🧪 Testando a conexão:</h3>
+                    <div class="step-list">
+                        <div class="step-item">Crie o arquivo <code>test_connection.php</code> na raiz do projeto</div>
+                        <div class="step-item">
+                            Acesse no navegador:<br>
+                            <strong>XAMPP:</strong> <code>localhost/crud-sistema/test_connection.php</code><br>
+                            <strong>WAMP:</strong> <code>localhost/crud-sistema/test_connection.php</code>
+                        </div>
+                        <div class="step-item">Se aparecer a mensagem de sucesso, está funcionando!</div>
+                        <div class="step-item">Após testar, você pode deletar o arquivo <code>test_connection.php</code></div>
+                    </div>
+        
+                    <div class="success">
+                        <span>✅</span>
+                        <div>
+                            <strong>Sucesso:</strong> Agora temos uma conexão profissional e segura com o banco usando o padrão Singleton e PDO otimizado!
+                        </div>
+                    </div>
+                </div>
+        
+                <!-- Passo 6: Página Principal -->
+                <div class="step" id="step6">
+                    <h2><span class="step-icon">6</span>Criando a Página Principal</h2>
+                    
+                    <h3>🏠 Arquivo index.php:</h3>
+                    <div class="code-block">
+                        <div class="code-header">PHP/HTML - index.php</div>
+        &lt;!DOCTYPE html&gt;
+        &lt;html lang="pt-BR"&gt;
+        &lt;head&gt;
+            &lt;meta charset="UTF-8"&gt;
+            &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+            &lt;title&gt;CRUD - Sistema de Usuários&lt;/title&gt;
+            &lt;link rel="stylesheet" href="style.css"&gt;
+        &lt;/head&gt;
+        &lt;body&gt;
+            &lt;div class="container"&gt;
+                &lt;header&gt;
+                    &lt;h1&gt;🚀 Sistema de Usuários&lt;/h1&gt;
+                    &lt;p&gt;Gerencie usuários de forma simples e eficiente&lt;/p&gt;
+                &lt;/header&gt;
+        
+                &lt;nav class="menu"&gt;
+                    &lt;button onclick="showSection('list')" class="btn btn-primary"&gt;📋 Listar Usuários&lt;/button&gt;
+                    &lt;button onclick="showSection('create')" class="btn btn-success"&gt;➕ Novo Usuário&lt;/button&gt;
+                &lt;/nav&gt;
+        
+                &lt;main id="content"&gt;
+                    &lt;div class="welcome"&gt;
+                        &lt;h2&gt;Bem-vindo ao Sistema CRUD!&lt;/h2&gt;
+                        &lt;p&gt;Escolha uma opção no menu acima para começar.&lt;/p&gt;
+                    &lt;/div&gt;
+                &lt;/main&gt;
+            &lt;/div&gt;
+        
+            &lt;script src="script.js"&gt;&lt;/script&gt;
+        &lt;/body&gt;
+        &lt;/html&gt;
+                    </div>
+        
+                    <div class="tip">
+                        <span>💡</span>
+                        <div>
+                            <strong>Estrutura:</strong> Esta página será nossa base. Ela carregará o conteúdo dinamicamente usando JavaScript.
+                        </div>
+                    </div>
+                </div>
+        
+                <!-- Passo 7: Estilos CSS -->
+                <div class="step" id="step7">
+                    <h2><span class="step-icon">7</span>Estilizando com CSS</h2>
+                    
+                    <h3>🎨 Arquivo style.css:</h3>
+                    <div class="code-block">
+                        <div class="code-header">CSS - style.css</div>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .menu {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        #content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            min-height: 400px;
+        }
+        
+        .welcome {
+            text-align: center;
+            padding: 50px 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .table th,
+        .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .menu {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+        }
+                    </div>
+                </div>
+        
+                <!-- Passo 8: JavaScript -->
+                <div class="step" id="step8">
+                    <h2><span class="step-icon">8</span>Adicionando Interatividade</h2>
+                    
+                    <h3>⚡ Arquivo script.js:</h3>
+                    <div class="code-block">
+                        <div class="code-header">JavaScript - script.js</div>
+        // Função para mostrar diferentes seções
+        function showSection(section) {
+            const content = document.getElementById('content');
+            
+            switch(section) {
+                case 'list':
+                    loadUsers();
+                    break;
+                case 'create':
+                    showCreateForm();
+                    break;
+                default:
+                    content.innerHTML = `
+                        &lt;div class="welcome"&gt;
+                            &lt;h2&gt;Bem-vindo ao Sistema CRUD!&lt;/h2&gt;
+                            &lt;p&gt;Escolha uma opção no menu acima para começar.&lt;/p&gt;
+                        &lt;/div&gt;
+                    `;
+            }
+        }
+        
+        // Carregar lista de usuários
+        function loadUsers() {
+            const content = document.getElementById('content');
+            content.innerHTML = '&lt;div class="loading"&gt;Carregando usuários...&lt;/div&gt;';
+            
+            fetch('read.php')
+                .then(response =&gt; response.text())
+                .then(data =&gt; {
+                    content.innerHTML = data;
+                })
+                .catch(error =&gt; {
+                    content.innerHTML = '&lt;div class="error"&gt;Erro ao carregar usuários: ' + error + '&lt;/div&gt;';
+                });
+        }
+        
+        // Mostrar formulário de criação
+        function showCreateForm() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                &lt;h2&gt;➕ Novo Usuário&lt;/h2&gt;
+                &lt;form id="createForm" onsubmit="createUser(event)"&gt;
+                    &lt;div class="form-group"&gt;
+                        &lt;label for="nome"&gt;Nome:&lt;/label&gt;
+                        &lt;input type="text" id="nome" name="nome" required&gt;
+                    &lt;/div&gt;
+                    &lt;div class="form-group"&gt;
+                        &lt;label for="email"&gt;Email:&lt;/label&gt;
+                        &lt;input type="email" id="email" name="email" required&gt;
+                    &lt;/div&gt;
+                    &lt;div class="form-group"&gt;
+                        &lt;label for="telefone"&gt;Telefone:&lt;/label&gt;
+                        &lt;input type="tel" id="telefone" name="telefone"&gt;
+                    &lt;/div&gt;
+                    &lt;div class="form-group"&gt;
+                        &lt;label for="data_nascimento"&gt;Data de Nascimento:&lt;/label&gt;
+                        &lt;input type="date" id="data_nascimento" name="data_nascimento"&gt;
+                    &lt;/div&gt;
+                    &lt;button type="submit" class="btn btn-success"&gt;💾 Salvar&lt;/button&gt;
+                    &lt;button type="button" onclick="showSection('list')" class="btn btn-secondary"&gt;↩️ Voltar&lt;/button&gt;
+                &lt;/form&gt;
+            `;
+        }
+        
+        // Criar usuário
+        function createUser(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            
+            fetch('create.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response =&gt; response.json())
+            .then(data =&gt; {
+                if(data.success) {
+                    alert('Usuário criado com sucesso!');
+                    showSection('list');
+                } else {
+                    alert('Erro: ' + data.message);
+                }
+            })
+            .catch(error =&gt; {
+                alert('Erro ao criar usuário: ' + error);
+            });
+        }
+        
+        // Excluir usuário
+        function deleteUser(id) {
+            if(confirm('Tem certeza que deseja excluir este usuário?')) {
+                fetch('delete.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: 'id=' + id
+                })
+                .then(response =&gt; response.json())
+                .then(data =&gt; {
+                    if(data.success) {
+                        alert('Usuário excluído com sucesso!');
+                        loadUsers();
+                    } else {
+                        alert('Erro: ' + data.message);
+                    }
+                })
+                .catch(error =&gt; {
+                    alert('Erro ao excluir usuário: ' + error);
+                });
+            }
+        }
+                    </div>
+                </div>
+        
+                <!-- Passo 9: CREATE -->
+                <div class="step" id="step9">
+                    <h2><span class="step-icon">9</span>CREATE - Criando Usuários</h2>
+                    
+                    <h3>➕ Arquivo create.php:</h3>
+                    <div class="code-block">
+                        <div class="code-header">PHP - create.php</div>
+        &lt;?php
+        header('Content-Type: application/json');
+        require_once 'config.php';
+        
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            try {
+                // Receber dados do formulário
+                $nome = trim($_POST['nome']);
+                $email = trim($_POST['email']);
+                $telefone = trim($_POST['telefone']);
+                $data_nascimento = $_POST['data_nascimento'];
+                
+                // Validações básicas
+                if (empty($nome) || empty($email)) {
+                    throw new Exception('Nome e email são obrigatórios');
+                }
+                
+                if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    throw new Exception('Email inválido');
+                }
+                
+                // Verificar se email já existe
+                $stmt = $pdo-&gt;prepare("SELECT id FROM usuarios WHERE email = ?");
+                $stmt-&gt;execute([$email]);
+                
+                if ($stmt-&gt;rowCount() &gt; 0) {
+                    throw new Exception('Este email já está cadastrado');
+                }
+                
+                // Inserir novo usuário
+                $sql = "INSERT INTO usuarios (nome, email, telefone, data_nascimento) VALUES (?, ?, ?, ?)";
+                $stmt = $pdo-&gt;prepare($sql);
+                $stmt-&gt;execute([$nome, $email, $telefone, $data_nascimento]);
+                
+                echo json_encode([
+                    'success' =&gt; true,
+                    'message' =&gt; 'Usuário criado com sucesso',
+                    'id' =&gt; $pdo-&gt;lastInsertId()
+                ]);
+                
+            } catch (Exception $e) {
+                echo json_encode([
+                    'success' =&gt; false,
+                    'message' =&gt; $e-&gt;getMessage()
+                ]);
+            }
+        } else {
+            echo json_encode([
+                'success' =&gt; false,
+                'message' =&gt; 'Método não permitido'
+            ]);
+        }
+        ?&gt;
+                    </div>
+        
+                    <div class="tip">
+                        <span>💡</span>
+                        <div>
+                            <strong>Validações importantes:</strong>
+                            <ul>
+                                <li>Verificação de campos obrigatórios</li>
+                                <li>Validação de formato de email</li>
+                                <li>Verificação de email duplicado</li>
+                                <li>Sanitização dos dados com trim()</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+        
+                <!-- Passo 10: READ -->
+                <div class="step" id="step10">
+                    <h2><span class="step-icon">10</span>READ - Listando Usuários</h2>
+                    
+                    <h3>📋 Arquivo read.php:</h3>
+                    <div class="code-block">
+                        <div class="code-header">PHP - read.php</div>
+        &lt;?php
+        require_once 'config.php';
+        
+        try {
+            // Buscar todos os usuários
+            $stmt = $pdo-&gt;query("SELECT * FROM usuarios ORDER BY created_at DESC");
+            $usuarios = $stmt-&gt;fetchAll(PDO::FETCH_ASSOC);
+            
+            echo '&lt;h2&gt;📋 Lista de Usuários&lt;/h2&gt;';
+            
+            if (count($usuarios) &gt; 0) {
+                echo '&lt;table class="table"&gt;';
+                echo '&lt;thead&gt;';
+                echo '&lt;tr&gt;';
+                echo '&lt;th&gt;ID&lt;/th&gt;';
+                echo '&lt;th&gt;Nome&lt;/th&gt;';
+                echo '&lt;th&gt;Email&lt;/th&gt;';
+                echo '&lt;th&gt;Telefone&lt;/th&gt;';
+                echo '&lt;th&gt;Data Nascimento&lt;/th&gt;';
+                echo '&lt;th&gt;Ações&lt;/th&gt;';
+                echo '&lt;/tr&gt;';
+                echo '&lt;/thead&gt;';
+                echo '&lt;tbody&gt;';
+                
+                foreach ($usuarios as $usuario) {
+                    echo '&lt;tr&gt;';
+                    echo '&lt;td&gt;' . htmlspecialchars($usuario['id']) . '&lt;/td&gt;';
+                    echo '&lt;td&gt;' . htmlspecialchars($usuario['nome']) . '&lt;/td&gt;';
+                    echo '&lt;td&gt;' . htmlspecialchars($usuario['email']) . '&lt;/td&gt;';
+                    echo '&lt;td&gt;' . htmlspecialchars($usuario['telefone']) . '&lt;/td&gt;';
+                    echo '&lt;td&gt;' . ($usuario['data_nascimento'] ? date('d/m/Y', strtotime($usuario['data_nascimento'])) : '-') . '&lt;/td&gt;';
+                    echo '&lt;td class="actions"&gt;';
+                    echo '&lt;button onclick="editUser(' . $usuario['id'] . ')" class="btn btn-warning"&gt;✏️ Editar&lt;/button&gt;';
+                    echo '&lt;button onclick="deleteUser(' . $usuario['id'] . ')" class="btn btn-danger"&gt;🗑️ Excluir&lt;/button&gt;';
+                    echo '&lt;/td&gt;';
+                    echo '&lt;/tr&gt;';
+                }
+                
+                echo '&lt;/tbody&gt;';
+                echo '&lt;/table&gt;';
+            } else {
+                echo '&lt;div class="welcome"&gt;';
+                echo '&lt;h3&gt;Nenhum usuário encontrado&lt;/h3&gt;';
+                echo '&lt;p&gt;Clique em "Novo Usuário" para adicionar o primeiro registro.&lt;/p&gt;';
+                echo '&lt;/div&gt;';
+            }
+            
+        } catch (Exception $e) {
+            echo '&lt;div class="error"&gt;Erro ao carregar usuários: ' . $e-&gt;getMessage() . '&lt;/div&gt;';
+        }
+        ?&gt;
+                    </div>
+        
+                    <div class="tip">
+                        <span>💡</span>
+                        <div>
+                            <strong>Segurança:</strong> Usamos <code>htmlspecialchars()</code> para prevenir ataques XSS ao exibir dados do usuário.
+                        </div>
+                    </div>
+                </div>
+        
+                <!-- Passo 11: UPDATE e DELETE -->
+                <div class="step" id="step11">
+                    <h2><span class="step-icon">11</span>UPDATE e DELETE</h2>
+                    
+                    <h3>✏️ ARQUIVO 7: update.php</h3>
+                    <div class="code-block">
+                        <div class="code-header">📄 update.php - EDITAR USUÁRIOS</div>
+        &lt;?php
+        // Definir que a resposta será JSON
+        header('Content-Type: application/json');
+        
+        // Incluir arquivo de configuração
+        require_once 'config.php';
+        
+        // Se for método POST (atualizar dados)
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            try {
+                // Receber dados do formulário
+                $id = (int)$_POST['id'];
+                $nome = trim($_POST['nome']);
+                $email = trim($_POST['email']);
+                $telefone = trim($_POST['telefone']);
+                $data_nascimento = $_POST['data_nascimento'];
+                
+                // Validações básicas
+                if (empty($nome) || empty($email)) {
+                    throw new Exception('Nome e email são obrigatórios');
+                }
+                
+                if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    throw new Exception('Email inválido');
+                }
+                
+                // Verificar se email já existe (exceto para o próprio usuário)
+                $stmt = $pdo->prepare("SELECT id FROM usuarios WHERE email = ? AND id != ?");
+                $stmt->execute([$email, $id]);
+                
+                if ($stmt->rowCount() > 0) {
+                    throw new Exception('Este email já está cadastrado');
+                }
+                
+                // Atualizar usuário
+                $sql = "UPDATE usuarios 
+                        SET nome = ?, email = ?, telefone = ?, data_nascimento = ? 
+                        WHERE id = ?";
+                $stmt = $pdo->prepare($sql);
+                $stmt->execute([$nome, $email, $telefone, $data_nascimento, $id]);
+                
+                // Resposta de sucesso
+                echo json_encode([
+                    'success' => true,
+                    'message' => 'Usuário atualizado com sucesso'
+                ]);
+                
+            } catch (Exception $e) {
+                // Resposta de erro
+                echo json_encode([
+                    'success' => false,
+                    'message' => $e->getMessage()
+                ]);
+            }
+        }
+        
+        // Se for método GET (buscar dados para edição)
+        if ($_SERVER['REQUEST_METHOD'] == 'GET' && isset($_GET['id'])) {
+            try {
+                $id = (int)$_GET['id'];
+                
+                // Buscar usuário pelo ID
+                $stmt = $pdo->prepare("SELECT * FROM usuarios WHERE id = ?");
+                $stmt->execute([$id]);
+                $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
+                
+                if ($usuario) {
+                    // Usuário encontrado
+                    echo json_encode([
+                        'success' => true,
+                        'data' => $usuario
+                    ]);
+                } else {
+                    // Usuário não encontrado
+                    echo json_encode([
+                        'success' => false,
+                        'message' => 'Usuário não encontrado'
+                    ]);
+                }
+                
+            } catch (Exception $e) {
+                // Erro na consulta
+                echo json_encode([
+                    'success' => false,
+                    'message' => $e->getMessage()
+                ]);
+            }
+        }
+        ?>
+                    </div>
+        
+                    <h3>🗑️ ARQUIVO 8: delete.php</h3>
+                    <div class="code-block">
+                        <div class="code-header">📄 delete.php - EXCLUIR USUÁRIOS</div>
+        &lt;?php
+        // Definir que a resposta será JSON
+        header('Content-Type: application/json');
+        
+        // Incluir arquivo de configuração
+        require_once 'config.php';
+        
+        // Verificar se é método POST
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            try {
+                // Receber ID do usuário
+                $id = (int)$_POST['id'];
+                
+                // Validar ID
+                if ($id <= 0) {
+                    throw new Exception('ID inválido');
+                }
+                
+                // Verificar se usuário existe
+                $stmt = $pdo->prepare("SELECT id FROM usuarios WHERE id = ?");
+                $stmt->execute([$id]);
+                
+                if ($stmt->rowCount() == 0) {
+                    throw new Exception('Usuário não encontrado');
+                }
+                
+                // Excluir usuário
+                $stmt = $pdo->prepare("DELETE FROM usuarios WHERE id = ?");
+                $stmt->execute([$id]);
+                
+                // Resposta de sucesso
+                echo json_encode([
+                    'success' => true,
+                    'message' => 'Usuário excluído com sucesso'
+                ]);
+                
+            } catch (Exception $e) {
+                // Resposta de erro
+                echo json_encode([
+                    'success' => false,
+                    'message' => $e->getMessage()
+                ]);
+            }
+        } else {
+            // Método não permitido
+            echo json_encode([
+                'success' => false,
+                'message' => 'Método não permitido'
+            ]);
+        }
+        ?>
+                    </div>
+                </div>
+        
+                <!-- Passo 12: Testando -->
+                <div class="step" id="step12">
+                    <h2><span class="step-icon">12</span>Testando o Sistema</h2>
+                    
+                    <h3>🌐 Acessando o site:</h3>
+                    <div class="step-list">
+                        <div class="step-item">
+                            Certifique-se que Apache e MySQL estão rodando:<br>
+                            <strong>XAMPP:</strong> Abra o XAMPP Control Panel<br>
+                            <strong>WAMP:</strong> Verifique se o ícone está verde
+                        </div>
+                        <div class="step-item">Abra o navegador</div>
+                        <div class="step-item">Digite: <code>localhost/crud-sistema</code></div>
+                        <div class="step-item">Você deve ver a página inicial do sistema!</div>
+                    </div>
+        
+                    <h3>🧪 Testes a realizar:</h3>
+                    <div class="step-list">
+                        <div class="step-item"><strong>Listar:</strong> Clique em "Listar Usuários" - deve mostrar os dados do banco</div>
+                        <div class="step-item"><strong>Criar:</strong> Clique em "Novo Usuário" e adicione um registro</div>
+                        <div class="step-item"><strong>Editar:</strong> Clique no botão "Editar" de um usuário</div>
+                        <div class="step-item"><strong>Excluir:</strong> Clique no botão "Excluir" e confirme</div>
+                    </div>
+        
+                    <h3>🔍 Verificando no banco:</h3>
+                    <div class="step-list">
+                        <div class="step-item">Abra o MySQL Workbench</div>
+                        <div class="step-item">Execute: <code>SELECT * FROM usuarios;</code></div>
+                        <div class="step-item">Veja as alterações em tempo real!</div>
+                    </div>
+        
+                    <div class="success">
+                        <span>✅</span>
+                        <div>
+                            <strong>Parabéns!</strong> Você criou um sistema CRUD completo! Agora você pode:
+                            <ul>
+                                <li>Adicionar novos usuários</li>
+                                <li>Visualizar todos os registros</li>
+                                <li>Editar informações existentes</li>
+                                <li>Excluir registros</li>
+                                <li>Ver tudo funcionando no banco de dados</li>
+                            </ul>
+                        </div>
+                    </div>
+        
+                    <div class="tip">
+                        <span>💡</span>
+                        <div>
+                            <strong>Próximos passos:</strong>
+                            <ul>
+                                <li>Adicione mais campos à tabela</li>
+                                <li>Implemente busca e filtros</li>
+                                <li>Adicione paginação</li>
+                                <li>Melhore a validação de dados</li>
+                                <li>Adicione autenticação de usuários</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+        
+                <div class="navigation">
+                    <button class="btn btn-secondary" id="prevBtn" onclick="previousStep()" disabled>⬅️ Anterior</button>
+                    <button class="btn btn-primary" id="nextBtn" onclick="nextStep()">Próximo ➡️</button>
+                </div>
+            </div>
+        
+            <script>
+                let currentStep = 1;
+                const totalSteps = 12;
+        
+                function updateProgress() {
+                    const progress = (currentStep / totalSteps) * 100;
+                    document.getElementById('progressFill').style.width = progress + '%';
+                    document.getElementById('currentStep').textContent = currentStep;
+                    document.getElementById('totalSteps').textContent = totalSteps;
+                }
+        
+                function showStep(step) {
+                    // Esconder todos os passos
+                    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+                    
+                    // Mostrar passo atual
+                    document.getElementById('step' + step).classList.add('active');
+                    
+                    // Atualizar botões
+                    document.getElementById('prevBtn').disabled = step === 1;
+                    document.getElementById('nextBtn').disabled = step === totalSteps;
+                    
+                    if (step === totalSteps) {
+                        document.getElementById('nextBtn').textContent = '🎉 Concluído!';
+                    } else {
+                        document.getElementById('nextBtn').textContent = 'Próximo ➡️';
+                    }
+                    
+                    updateProgress();
+                    
+                    // Scroll para o topo
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+        
+                function nextStep() {
+                    if (currentStep < totalSteps) {
+                        currentStep++;
+                        showStep(currentStep);
+                    }
+                }
+        
+                function previousStep() {
+                    if (currentStep > 1) {
+                        currentStep--;
+                        showStep(currentStep);
+                    }
+                }
+        
+                // Inicializar
+                updateProgress();
+                
+                // Inicializar aplicação CRUD quando estiver no último passo
+                if (currentStep === totalSteps) {
+                    // Simular inicialização da aplicação
+                    setTimeout(() => {
+                        console.log('🚀 Tutorial concluído! Sistema CRUD pronto para uso.');
+                    }, 1000);
+                }
+        
+                // Navegação por teclado
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'ArrowRight' && currentStep < totalSteps) {
+                        nextStep();
+                    } else if (e.key === 'ArrowLeft' && currentStep > 1) {
+                        previousStep();
+                    }
+                });
+            </script>
+        <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'985d3a3af4b3f250',t:'MTc1ODk5OTQ1NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+        </html>
